@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyDashboard</title>
+    <link rel="icon" type="image/png" href="LOGO MyDB.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="LOGO MyDB.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+    <header>
+        <div class="left">
+            <a href="index.html"><img src="back.svg" alt=""></a>
+        </div>
+        <div class="right">
+            <img src="profile.jpg" alt="">
+        </div>
+    </header>
+    <div class="textPage">
+        <h2>LINE-UP DU JOUR</h2>
+    </div>
+    <div class="BlockControle">
+        <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;">
+
+        <button class="ImportLineup" id="ImportLineupButton"><span><img src="upload_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Importer Line-UP</p></button>
+        <button class="AfficherLineup"><span><img src="preview_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Afficher le Line-UP</p></button>
+        <button class="SwitchCostumer"><span><img src="swap_vert_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Switch Danseur/euse</p></button>
+    </div>
+    <div class="content">
+        <div class="bedouinCostumer">
+            <div class="BlockCounterTaille1" id="CostumerTotal">
+                <div class="text"><p>Costumer Total</p></div>
+                <div class="circle"><p class="Count" id="CustomerTotalText">39</p></div>
+            </div>
+
+            <div class="BlockCounterTaille1" id="CostumerTotalVert">
+                <div class="text"><p>BEDOUIN Vert</p></div>
+                <div class="circle"><p class="Count" id="CustomerBedouinVert">18</p></div>
+            </div>
+
+            <div class="BlockCounterTaille1" id="CostumerTotalRouge">
+                <div class="text"><p>BEDOUIN Rouge</p></div>
+                <div class="circle"><p class="Count" id="CustomerBedouinRouge">21</p></div>
+            </div>
+        </div>
+        <div class="CuirCostumer">
+            <div class="BlockCounterTaille2" id="Jaune">
+                <div class="text"><p>Jaune</p></div>
+                <div class="circle"><p class="Count" id="CuirJauneText">39</p></div>
+            </div>
+            <div class="BlockCounterTaille2" id="Bleu">
+                <div class="text"><p>Bleu</p></div>
+                <div class="circle"><p class="Count" id="CuirBleuText">39</p></div>
+            </div>
+            <div class="BlockCounterTaille2" id="Orange">
+                <div class="text"><p>Orange</p></div>
+                <div class="circle"><p class="Count" id="CuirOrangeText">39</p></div>
+            </div>
+            <div class="BlockCounterTaille2" id="Rose">
+                <div class="text"><p>Rose</p></div>
+                <div class="circle"><p class="Count" id="CuirRoseText">39</p></div>
+            </div>
+            <div class="BlockCounterTaille2" id="Violet">
+                <div class="text"><p>Violet</p></div>
+                <div class="circle"><p class="Count" id="CuirVioletText">39</p></div>
+            </div>
+        </div>
+
+        <div class="lineup-display" style="margin-top: 20px;">
+            <h3>Détails du Line-Up Importé</h3>
+
+            <div class="unit-group">
+                <h4>Retro (ILLU MICKEY)</h4>
+                <div id="RetroList" class="lineup-list"></div>
+            </div>
+
+            <div class="unit-group">
+                <h4>Cookie (ILLU MINNIE)</h4>
+                <div id="CookieList" class="lineup-list"></div>
+            </div>
+
+            <div class="unit-group">
+                <h4>Winter (ILLU DONALD)</h4>
+                <div id="WinterList" class="lineup-list"></div>
+            </div>
+
+            <div class="unit-group">
+                <h4>Ballroom (ILLU PRINCESS)</h4>
+                <div id="BallroomList" class="lineup-list"></div>
+            </div>
+
+            <div class="unit-group">
+                <h4>Santa (ILLU SANTA)</h4>
+                <div id="SantaList" class="lineup-list"></div>
+            </div>
+        </div>
+
+    </div>
+    
+    <script type="module" defer src="listing.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyDashboard</title>
+    <link rel="icon" type="image/png" href="LOGO MyDB.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="LOGO MyDB.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="left">
+            <a href="index.html"><img src="back.svg" alt=""></a>
+        </div>
+        <div class="right">
+            <img src="profile.jpg" alt="">
+        </div>
+    </header>
+    <div class="textPage">
+        <h2>LISTE DANSEUR & DANSEUSE</h2>
+    </div>
+
+    <div class="BlockControle">
+        <button class="AddDancer" id="AddDancerButton"><span><img src="add_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Ajouter un Danseur/euse</p></button>
+        <button class="AddDancerExcel" id="AddDancerExcelButton"><span><img src="tile_small_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Ajouter fichier Excel</p></button>
+    </div>
+
+    <div class="searchdiv">
+        <input type="search" class="SearchCostumer" name="SearchCostumer" placeholder="Rechercher.." id="">
+    </div>
+
+    <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+
+<!--  id="dancersContainer" -->
+
+    <div class="contentCostumer" id="dancersContainer"> 
+        <!-- <div class="BlockPerformer">
+            <div class="headerBlockPerformer">
+                <h3 class="NameCostumer" title="BANCU Malcolm befbeufbberbfcbe">BANCU Malcolm befbeufbberbfcbe</h3>
+                <div>
+                    <button id="editCostumer">
+                        <span>
+                            <img src="person_edit_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt="">
+                        </span>
+                    </button>
+                    <button id="deleteCostumer">
+                        <span>
+                            <img src="delete_forever_24dp_BB271A_FILL0_wght400_GRAD0_opsz24.svg" alt="">
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="CircleColorPerformer">
+                <div class="bedouin">
+                    <p>Bedouin</p>
+                    <div class="Circle" id="Vert"></div>
+                </div>
+                <div class="cuir">
+                    <p>Cuir</p>
+                    <div class="Circle" id="Orange"></div>
+                    <p class="TextDescCuir">Orange</p>
+                </div>
+            </div>
+        </div> -->
+    </div>
+
+    <dialog id="addDancerDialog">
+        <h3>Ajouter un Danseur/euse</h3>
+        <form id="addDancerForm" method="dialog">
+            
+            <label for="dancerName">Nom, Prénom (Numéro facultatif) :</label>
+            <input type="text" id="dancerName" required>
+
+            <label for="bedouinColor">Ceinture Bedouin :</label>
+            <select id="bedouinColor" required>
+                <option value="VERT">Vert</option>
+                <option value="ROUGE">Rouge</option>
+            </select>
+
+            <label for="cuirColor">Ceinture Cuir :</label>
+            <select id="cuirColor" required>
+                <option value="ORANGE">Orange</option>
+                <option value="JAUNE">Jaune</option>
+                <option value="BLEU">Bleu</option>
+                <option value="ROSE">Rose</option>
+                <option value="VIOLET">Violet</option>
+            </select>
+
+            <div class="dialog-actions">
+                <button type="button" id="cancelAddDancer">Annuler</button>
+                <button type="submit" id="saveNewDancer">Enregistrer</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="editDancerDialog">
+        <h3>Modifier Danseur/euse</h3>
+        <form id="editDancerForm" method="dialog">
+            <input type="hidden" id="editDancerId"> <label for="editDancerName">Nom, Prénom (Numéro facultatif) :</label>
+            <input type="text" id="editDancerName" required>
+
+            <label for="editBedouinColor">Ceinture Bedouin :</label>
+            <select id="editBedouinColor" required>
+                <option value="VERT">Vert</option>
+                <option value="ROUGE">Rouge</option>
+            </select>
+
+            <label for="editCuirColor">Ceinture Cuir :</label>
+            <select id="editCuirColor" required>
+                <option value="ORANGE">Orange</option>
+                <option value="JAUNE">Jaune</option>
+                <option value="BLEU">Bleu</option>
+                <option value="ROSE">Rose</option>
+                <option value="VIOLET">Violet</option>
+            </select>
+
+            <div class="dialog-actions">
+                <button type="button" id="cancelEditDancer">Annuler</button>
+                <button type="submit" id="saveEditedDancer">Enregistrer les modifications</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="columnSelectionDialog">
+        <h3>Sélection manuelle des colonnes</h3>
+        <p>Les en-têtes de votre fichier CSV n'ont pas été trouvés aux emplacements attendus.</p>
+        <p>Veuillez indiquer la colonne de (indice 0 = 1ère colonne) :</p>
+        
+        <form id="columnSelectionForm">
+            <div id="csvHeaderPreview" style="margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; overflow-x: auto;">
+                </div>
+
+            <label for="colNameIndex">Colonne "Noms" (actuellement Colonne 1) :</label>
+            <input type="number" id="colNameIndex" value="0" min="0" required>
+
+            <label for="colCuirIndex">Colonne "Ceinture cuir" (actuellement Colonne 6) :</label>
+            <input type="number" id="colCuirIndex" value="5" min="0" required>
+
+            <label for="colBedouinIndex">Colonne "Ceinture Bedouin" (actuellement Colonne 7) :</label>
+            <input type="number" id="colBedouinIndex" value="6" min="0" required>
+
+            <div class="dialog-actions">
+                <button type="button" id="cancelColumnSelection">Annuler l'import</button>
+                <button type="submit" id="confirmColumnSelection">Confirmer la sélection</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirmationDialog">
+        <h3>Confirmation des données CSV</h3>
+        <p>Veuillez vérifier les danseurs à importer :</p>
+        <table id="csvDataTable">
+            <thead>
+                <tr>
+                    <th>Noms</th>
+                    <th>Ceinture Cuir</th>
+                    <th>Ceinture Bedouin</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+        <div class="dialog-actions">
+            <button id="cancelImport">Annuler</button>
+            <button id="confirmImport">Confirmer l'importation</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="dialog.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
