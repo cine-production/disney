@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyDashboard - Suivi</title>
+    <link rel="icon" type="image/png" href="LOGO MyDB.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="LOGO MyDB.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="left">
+            <a href="index.html"><img src="back.svg" alt=""></a>
+        </div>
+        <div class="right">
+            <img src="profile.jpg" alt="">
+        </div>
+    </header>
+    <div class="textPage">
+        <h2>SUIVI</h2>
+    </div>
+
+    <div class="BlockControle">
+        <button class="AddSuivi" id="newSuiviButton"><span><img src="add_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt=""></span><p>Nouveau suivi</p></button>
+    </div>
+
+    <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="suivis">Suivis</button>
+        <button class="tab" role="tab" data-tab="archives">Line-ups importés</button>
+    </div>
+
+    <main class="suivi-page">
+        <!-- ONGLET SUIVIS -->
+        <section id="panel-suivis" class="panel">
+            <div class="stats-row">
+                <div class="stat"><strong id="statTotal">0</strong><span>suivis</span></div>
+                <div class="stat"><strong id="statMonth">0</strong><span>ce mois-ci</span></div>
+                <div class="stat"><strong id="statDancers">0</strong><span>personnes</span></div>
+            </div>
+
+            <div class="filters">
+                <input type="search" id="suiviSearch" class="SearchCostumer" placeholder="Rechercher une personne…">
+                <div class="chips" id="typeChips">
+                    <button class="chip active" data-type="all">Tous</button>
+                    <button class="chip" data-type="cuir">Ceinture cuir</button>
+                    <button class="chip" data-type="bedouin">Ceinture bedouin</button>
+                    <button class="chip" data-type="note">Notes</button>
+                </div>
+                <div id="dancerFilterChip" class="filter-pill" hidden></div>
+            </div>
+
+            <div id="suiviFeed" class="timeline"></div>
+        </section>
+
+        <!-- ONGLET ARCHIVES -->
+        <section id="panel-archives" class="panel" hidden>
+            <p class="panel-hint">Chaque line-up importé depuis la page « Line-up » est sauvegardé ici automatiquement.</p>
+            <div id="archiveList" class="archive-list"></div>
+        </section>
+    </main>
+
+    <!-- DIALOGUE NOUVEAU SUIVI -->
+    <dialog id="suiviDialog" class="suivi-dialog">
+        <form id="suiviForm" method="dialog">
+            <h3>Nouveau suivi</h3>
+
+            <div class="seg" id="typeSeg">
+                <button type="button" class="seg-btn active" data-type="cuir">Ceinture cuir</button>
+                <button type="button" class="seg-btn" data-type="bedouin">Ceinture bedouin</button>
+                <button type="button" class="seg-btn" data-type="note">Note de suivi</button>
+            </div>
+
+            <label class="field-label">Personne</label>
+            <div id="pickedDancer" class="picked" hidden></div>
+            <div id="pickerBox">
+                <input type="search" id="pickerSearch" placeholder="Rechercher une personne…" autocomplete="off">
+                <ul id="pickerList" class="picker-list"></ul>
+            </div>
+
+            <div id="beltSection" hidden>
+                <label class="field-label">Nouvelle couleur</label>
+                <div class="belt-preview">
+                    <div class="belt-col"><span class="belt-big" id="fromDot"></span><small id="fromLabel"></small></div>
+                    <svg class="belt-arrow" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h50m-10-9 10 9-10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div class="belt-col"><span class="belt-big to" id="toDot"></span><small id="toLabel"></small></div>
+                </div>
+                <div class="swatches" id="swatches"></div>
+                <label class="check"><input type="checkbox" id="applyToDancer" checked> Mettre à jour la ceinture dans la fiche de la personne</label>
+            </div>
+
+            <label class="field-label" for="suiviDate">Date</label>
+            <input type="date" id="suiviDate" required>
+
+            <label class="field-label" for="suiviComment" id="commentLabel">Commentaire</label>
+            <textarea id="suiviComment" rows="3" placeholder="Ex : validé après l'évaluation…"></textarea>
+
+            <div class="dialog-actions">
+                <button type="button" id="suiviCancel">Annuler</button>
+                <button type="submit" id="suiviSave">Enregistrer le suivi</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="celebrate" class="celebrate" hidden></div>
+
+    <script type="module" src="suivi.js"></script>
+</body>
+</html>

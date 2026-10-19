@@ -75,6 +75,12 @@
             <label for="dancerName">Nom, Prénom (Numéro facultatif) :</label>
             <input type="text" id="dancerName" required>
 
+            <label for="dancerPhotoInput">Photo de profil (facultatif) :</label>
+            <div class="photo-pick">
+                <span class="avatar avatar-empty photo-pick-preview" id="addPhotoPreview">+</span>
+                <input type="file" id="dancerPhotoInput" accept="image/*">
+            </div>
+
             <label for="bedouinColor">Ceinture Bedouin :</label>
             <select id="bedouinColor" required>
                 <option value="VERT">Vert</option>
@@ -95,6 +101,49 @@
                 <button type="submit" id="saveNewDancer">Enregistrer</button>
             </div>
         </form>
+    </dialog>
+
+    <dialog id="dancerDetailDialog" class="detail-dialog">
+        <button type="button" class="detail-close" id="detailClose" aria-label="Fermer">&times;</button>
+        <div class="detail-layout">
+            <section class="detail-profile">
+                <div class="detail-photo-wrap">
+                    <span class="avatar avatar-xl" id="detailAvatar"></span>
+                    <button type="button" class="detail-photo-btn" id="detailPhotoBtn" title="Importer une photo">
+                        <img src="upload_24dp_004AAD_FILL0_wght400_GRAD0_opsz24.svg" alt="">
+                        <span>Importer une photo</span>
+                    </button>
+                </div>
+                <input type="file" id="detailPhotoInput" accept="image/*" style="display:none">
+                <button type="button" class="link-btn" id="detailPhotoRemove">Supprimer la photo</button>
+                <h2 id="detailName"></h2>
+                <div class="detail-belts">
+                    <div class="detail-belt">
+                        <span class="detail-belt-label">Ceinture Bedouin</span>
+                        <span class="detail-belt-dot" id="detailBedouinDot"></span>
+                        <strong id="detailBedouinText"></strong>
+                    </div>
+                    <div class="detail-belt">
+                        <span class="detail-belt-label">Ceinture Cuir</span>
+                        <span class="detail-belt-dot" id="detailCuirDot"></span>
+                        <strong id="detailCuirText"></strong>
+                    </div>
+                </div>
+                <a class="link-btn" id="detailSuiviLink" href="suivi.html">Voir / créer un suivi &rarr;</a>
+            </section>
+
+            <section class="detail-notes">
+                <h3>Notes</h3>
+                <form id="detailNoteForm">
+                    <textarea id="detailNoteInput" rows="3" placeholder="Ajouter une note sur cette personne…" required></textarea>
+                    <div class="dialog-actions"><button type="submit" id="detailNoteAdd">Ajouter la note</button></div>
+                </form>
+                <ul class="note-list" id="detailNoteList"></ul>
+
+                <h3>Historique des suivis</h3>
+                <ul class="mini-history" id="detailHistory"></ul>
+            </section>
+        </div>
     </dialog>
 
     <dialog id="editDancerDialog">

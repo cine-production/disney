@@ -1,26 +1,13 @@
-// Configuration Firebase et Firestore
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+// Firebase est initialisé dans common.js (partagé avec les autres pages)
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
 import { getFirestore, collection, getDocs, setDoc, doc, updateDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-import { showConfirmationDialog } from "./dialog.js"; 
+import { showConfirmationDialog } from "./dialog.js";
+import {
+    app, db, DANCERS_COLLECTION, getFirestoreKey, escapeHTML, avatarHTML, colorCss, colorLabel, normColor,
+    resizeImageToDataURL, listSuivis, formatDateFR, toast
+} from "./common.js";
 
-// Votre configuration Firebase
-const firebaseConfig = {
-    apiKey: "AIzaSyBmcCZB3Nrohxl3OWMolTAMSg_P1wNVV0g",
-    authDomain: "phuic-7db7b.firebaseapp.com",
-    databaseURL: "https://phuic-7db7b-default-rtdb.firebaseio.com",
-    projectId: "phuic-7db7b",
-    storageBucket: "phuic-7db7b.firebasestorage.app",
-    messagingSenderId: "657915171663",
-    appId: "1:657915171663:web:07caba395aaec597fa2b3a",
-    measurementId: "G-7MFCBQ6TEN"
-};
-
-// Initialisation Firebase et Firestore
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const db = getFirestore(app);
-const DANCERS_COLLECTION = 'dancers'; // Nom de la collection dans Firestore
+try { getAnalytics(app); } catch (e) { /* analytics facultatif */ }
 
 // Stockage global des danseurs
 let existingDancersKeys = new Set(); 
@@ -29,15 +16,6 @@ let allDancersData = [];
 // Stockage temporaire pour l'import CSV en cours (pour la sélection manuelle)
 let currentCSVDataLines = []; 
 let currentCSVHeaderLine = [];
-
-/**
- * Crée une clé normalisée pour l'ID du document Firestore.
- * @param {string} name - Nom du danseur.
- * @returns {string} Clé Firestore normalisée.
- */
-function getFirestoreKey(name) {
-    return name.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-}
 
 /**
  * Génère le bloc HTML pour un danseur.
@@ -54,13 +32,14 @@ function createDancerBlockHTML(dancer) {
     const displayCuirColor = colorMap[normalizedCuirColor] || 'Inconnu';
 
     const normalizedBedouinColor = CeintureBedouin.toUpperCase();
-    const bedouinId = (normalizedBedouinColor === 'VERT' || normalizedBedouinColor === 'VERTE' || normalizedBedouinColor === 'ROUGE') ? normalizedBedouinColor : 'GRAY'; 
+    const bedouinId = (normalizedBedouinColor === 'VERT' || normalizedBedouinColor === 'ROUGE') ? normalizedBedouinColor : 'GRAY'; 
     const cuirId = normalizedCuirColor; 
 
     const dancerHTML = `
-        <div class="BlockPerformer" data-doc-id="${docId}"> 
+        <div class="BlockPerformer" data-doc-id="${docId}" title="Cliquer pour ouvrir la fiche"> 
             <div class="headerBlockPerformer">
-                <h3 class="NameCostumer" title="${Noms}">${Noms}</h3>
+                ${avatarHTML(dancer, 'avatar-sm')}
+                <h3 class="NameCostumer" title="${escapeHTML(Noms)}">${escapeHTML(Noms)}</h3>
                 <div>
                     <button class="editCostumerBtn" data-doc-id="${docId}"> 
                         <span>
@@ -121,6 +100,14 @@ function attachDancerEventListeners() {
     deleteButtons.forEach(button => {
         button.removeEventListener('click', (e) => handleDeleteClick(e.currentTarget.getAttribute('data-doc-id')));
         button.addEventListener('click', (e) => handleDeleteClick(e.currentTarget.getAttribute('data-doc-id')));
+    });
+
+    // Clic sur la carte (hors boutons) -> grand popup
+    document.querySelectorAll('.BlockPerformer').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            openDetail(card.getAttribute('data-doc-id'));
+        });
     });
 }
 
@@ -327,13 +314,16 @@ function handleAddDancer(event) {
     const newDancerData = {
         Noms: dancerName,
         CeintureBedouin: bedouinColor,
-        CeintureCuir: cuirColor
+        CeintureCuir: cuirColor,
+        Photo: pendingAddPhoto || '',
+        Notes: []
     };
 
     saveDancerToFirestore(newDancerData, isNew).then(success => {
         if (success) {
             document.getElementById('addDancerDialog').close();
             document.getElementById('addDancerForm').reset(); 
+            resetAddPhoto();
         }
     });
 }
@@ -528,6 +518,160 @@ function handleColumnSelectionSubmit(event) {
 
 
 // -----------------------------------------------------------------------
+// --- PHOTO (dialogue d'ajout)
+// -----------------------------------------------------------------------
+
+let pendingAddPhoto = '';
+
+function resetAddPhoto() {
+    pendingAddPhoto = '';
+    const prev = document.getElementById('addPhotoPreview');
+    if (prev) { prev.innerHTML = '+'; prev.classList.add('avatar-empty'); }
+}
+
+async function handleAddPhotoChange(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        pendingAddPhoto = await resizeImageToDataURL(file);
+        const prev = document.getElementById('addPhotoPreview');
+        prev.classList.remove('avatar-empty');
+        prev.innerHTML = `<img src="${pendingAddPhoto}" alt="">`;
+    } catch (err) {
+        alert(err.message);
+        event.target.value = '';
+    }
+}
+
+// -----------------------------------------------------------------------
+// --- POPUP DÉTAIL D'UN DANSEUR (photo, ceintures, notes, historique)
+// -----------------------------------------------------------------------
+
+let currentDetailId = null;
+
+function getDancerById(id) {
+    return allDancersData.find(d => d.docId === id);
+}
+
+function renderDetail() {
+    const d = getDancerById(currentDetailId);
+    if (!d) return;
+
+    document.getElementById('detailName').textContent = d.Noms;
+    document.getElementById('detailAvatar').outerHTML =
+        avatarHTML(d, 'avatar-xl').replace('<span class="avatar', '<span id="detailAvatar" class="avatar');
+
+    const bed = normColor(d.CeintureBedouin), cuir = normColor(d.CeintureCuir);
+    document.getElementById('detailBedouinDot').style.background = colorCss(bed);
+    document.getElementById('detailBedouinText').textContent = colorLabel(bed);
+    document.getElementById('detailCuirDot').style.background = colorCss(cuir);
+    document.getElementById('detailCuirText').textContent = colorLabel(cuir);
+    document.getElementById('detailPhotoRemove').style.display = d.Photo ? '' : 'none';
+    document.getElementById('detailSuiviLink').href = `suivi.html?dancer=${encodeURIComponent(d.docId)}`;
+
+    const notes = Array.isArray(d.Notes) ? d.Notes : [];
+    const list = document.getElementById('detailNoteList');
+    list.innerHTML = notes.length
+        ? notes.map((n, i) => ({ n, i })).reverse().map(({ n, i }) => `
+            <li class="note-item">
+                <div class="note-meta">${new Date(n.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}
+                    <button type="button" class="note-delete" data-index="${i}" title="Supprimer la note">&times;</button></div>
+                <div class="note-text">${escapeHTML(n.text)}</div>
+            </li>`).join('')
+        : '<li class="empty-hint">Aucune note pour le moment.</li>';
+}
+
+async function renderDetailHistory() {
+    const ul = document.getElementById('detailHistory');
+    ul.innerHTML = '<li class="empty-hint">Chargement…</li>';
+    const id = currentDetailId;
+    try {
+        const items = await listSuivis(id);
+        if (id !== currentDetailId) return;
+        ul.innerHTML = items.length ? items.map(s => {
+            const change = s.type === 'note'
+                ? `<span class="mini-note">📝</span>`
+                : `<span class="mini-dot" style="background:${colorCss(s.from)}"></span>→<span class="mini-dot" style="background:${colorCss(s.to)}"></span>`;
+            const label = s.type === 'cuir' ? 'Ceinture cuir' : s.type === 'bedouin' ? 'Ceinture bedouin' : 'Note de suivi';
+            return `<li>${change}<span><strong>${label}</strong> · ${formatDateFR(s.date)}${s.comment ? ' — ' + escapeHTML(s.comment) : ''}</span></li>`;
+        }).join('') : '<li class="empty-hint">Aucun suivi enregistré.</li>';
+    } catch (e) {
+        ul.innerHTML = '<li class="empty-hint">Historique indisponible.</li>';
+    }
+}
+
+function openDetail(docId) {
+    if (!getDancerById(docId)) return;
+    currentDetailId = docId;
+    document.getElementById('detailNoteInput').value = '';
+    renderDetail();
+    renderDetailHistory();
+    document.getElementById('dancerDetailDialog').showModal();
+}
+
+async function refreshDancerLocal(docId, patch) {
+    const d = getDancerById(docId);
+    if (d) Object.assign(d, patch);
+    // Re-rendu de la liste en conservant le filtre de recherche
+    filterDancers();
+    renderDetail();
+}
+
+async function handleDetailPhoto(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file || !currentDetailId) return;
+    try {
+        const photo = await resizeImageToDataURL(file);
+        await updateDoc(doc(db, DANCERS_COLLECTION, currentDetailId), { Photo: photo });
+        await refreshDancerLocal(currentDetailId, { Photo: photo });
+        toast('Photo enregistrée');
+    } catch (err) {
+        console.error(err);
+        alert(`Impossible d'enregistrer la photo : ${err.message}`);
+    }
+}
+
+async function handleDetailPhotoRemove() {
+    if (!currentDetailId || !confirm('Supprimer la photo de profil ?')) return;
+    try {
+        await updateDoc(doc(db, DANCERS_COLLECTION, currentDetailId), { Photo: '' });
+        await refreshDancerLocal(currentDetailId, { Photo: '' });
+    } catch (err) {
+        alert(`Erreur : ${err.message}`);
+    }
+}
+
+async function saveNotes(notes) {
+    await updateDoc(doc(db, DANCERS_COLLECTION, currentDetailId), { Notes: notes });
+    await refreshDancerLocal(currentDetailId, { Notes: notes });
+}
+
+async function handleDetailNoteSubmit(event) {
+    event.preventDefault();
+    const input = document.getElementById('detailNoteInput');
+    const text = input.value.trim();
+    if (!text || !currentDetailId) return;
+    const d = getDancerById(currentDetailId);
+    const notes = [...(Array.isArray(d.Notes) ? d.Notes : []), { text, date: Date.now() }];
+    try {
+        await saveNotes(notes);
+        input.value = '';
+        toast('Note ajoutée');
+    } catch (err) {
+        alert(`Impossible d'enregistrer la note : ${err.message}`);
+    }
+}
+
+async function handleDetailNoteDelete(event) {
+    const btn = event.target.closest('.note-delete');
+    if (!btn || !confirm('Supprimer cette note ?')) return;
+    const d = getDancerById(currentDetailId);
+    const notes = (Array.isArray(d.Notes) ? d.Notes : []).filter((_, i) => i !== Number(btn.dataset.index));
+    try { await saveNotes(notes); } catch (err) { alert(`Erreur : ${err.message}`); }
+}
+
+// -----------------------------------------------------------------------
 // --- GESTION DES ÉVÉNEMENTS DOM
 // -----------------------------------------------------------------------
 
@@ -549,6 +693,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelAddDancer = document.getElementById('cancelAddDancer');
     const cancelEditDancer = document.getElementById('cancelEditDancer'); 
     const cancelColumnSelection = document.getElementById('cancelColumnSelection');
+
+    // Popup détail
+    const detailDialog = document.getElementById('dancerDetailDialog');
+    document.getElementById('detailClose').addEventListener('click', () => detailDialog.close());
+    detailDialog.addEventListener('click', (e) => { if (e.target === detailDialog) detailDialog.close(); });
+    document.getElementById('detailPhotoBtn').addEventListener('click', () => document.getElementById('detailPhotoInput').click());
+    document.getElementById('detailPhotoInput').addEventListener('change', handleDetailPhoto);
+    document.getElementById('detailPhotoRemove').addEventListener('click', handleDetailPhotoRemove);
+    document.getElementById('detailNoteForm').addEventListener('submit', handleDetailNoteSubmit);
+    document.getElementById('detailNoteList').addEventListener('click', handleDetailNoteDelete);
+    document.getElementById('dancerPhotoInput').addEventListener('change', handleAddPhotoChange);
+    document.getElementById('cancelAddDancer').addEventListener('click', resetAddPhoto);
 
     // Événement de recherche
     if (searchInput) {
